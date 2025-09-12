@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : jeu. 17 juil. 2025 à 17:07
+-- Généré le : ven. 12 sep. 2025 à 01:36
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -43,7 +43,7 @@ CREATE TABLE `administrateurs` (
 
 INSERT INTO `administrateurs` (`id`, `nom`, `prenom`, `email`, `motDePasse`, `created_at`, `updated_at`) VALUES
 (1, 'Radouane', 'Bouradouan', 'Radouane@gmail.com', '$2y$10$/mfCIczQlAKH.y35JTRtnuDx2EYNFQzS1fFFaSTBoiD/.tBdiBmjG', NULL, NULL),
-(2, 'Admin', 'Super', 'admin@gmail.com', '$2y$10$4eTpP8G8ayJKINioUmfWg.AC2nVDOR7fq8CaJ9jnZWQ6dnBqOIfyO', '2025-07-10 14:29:01', '2025-07-10 14:29:01');
+(2, 'Admin', 'Super', 'impelab@gmail.com', '$2y$10$4eTpP8G8ayJKINioUmfWg.AC2nVDOR7fq8CaJ9jnZWQ6dnBqOIfyO', '2025-07-10 14:29:01', '2025-07-10 14:29:01');
 
 -- --------------------------------------------------------
 
@@ -136,16 +136,18 @@ CREATE TABLE `formations` (
   `dateFin` date DEFAULT NULL,
   `placesDisponibles` int(11) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `formateur` varchar(255) DEFAULT NULL,
+  `presentation_formateur` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `formations`
 --
 
-INSERT INTO `formations` (`id`, `intitule`, `objectifs`, `contenu`, `duree`, `prerequis`, `format`, `publicCible`, `prix`, `dateDebut`, `dateFin`, `placesDisponibles`, `created_at`, `updated_at`) VALUES
-(1, 'Formation Laravel Avancé', 'Approfondir les notions avancées de Laravel', 'Middlewares, Events, Notifications', '2 semaines', 'Laravel niveau débutant', 'Présentiel', 'Développeurs web', 2500.00, '2025-07-20', '2025-08-20', 20, '2025-07-11 21:11:17', '2025-07-14 13:52:35'),
-(3, 'Formation REACT Avancé', 'metrisé React', 'TEST', '2 mois', 'java script', 'Présentiel', 'TOUT LES DEVELOPER', 2000.00, '2025-07-10', '2025-07-23', 15, '2025-07-14 13:55:17', '2025-07-14 13:55:17');
+INSERT INTO `formations` (`id`, `intitule`, `objectifs`, `contenu`, `duree`, `prerequis`, `format`, `publicCible`, `prix`, `dateDebut`, `dateFin`, `placesDisponibles`, `created_at`, `updated_at`, `formateur`, `presentation_formateur`) VALUES
+(1, 'Formation Laravel Avancé', 'Approfondir les notions avancées de Laravel', 'Middlewares, Events, Notifications', '2 semaines', 'Laravel niveau débutant', 'Présentiel', 'Développeurs web', 2500.00, '2025-07-20', '2025-08-20', 20, '2025-07-11 21:11:17', '2025-07-14 13:52:35', 'MR OUTMAN', 'INGENIEUR '),
+(3, 'Formation REACT Avancé', 'metrisé React', 'TEST', '2 mois', 'java script', 'Présentiel', 'TOUT LES DEVELOPER', 2000.00, '2025-07-10', '2025-07-23', 15, '2025-07-14 13:55:17', '2025-07-14 13:55:17', 'MR RADOUANE', 'DOCTORANT');
 
 -- --------------------------------------------------------
 
@@ -163,8 +165,6 @@ CREATE TABLE `inscription_formations` (
   `dateInscription` date NOT NULL DEFAULT '2025-07-10',
   `statut` varchar(255) NOT NULL DEFAULT 'en attente',
   `commentaire` text DEFAULT NULL,
-  `otpCode` varchar(255) DEFAULT NULL,
-  `otpValide` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -173,10 +173,11 @@ CREATE TABLE `inscription_formations` (
 -- Déchargement des données de la table `inscription_formations`
 --
 
-INSERT INTO `inscription_formations` (`id`, `formation_id`, `nom`, `prenom`, `email`, `telephone`, `dateInscription`, `statut`, `commentaire`, `otpCode`, `otpValide`, `created_at`, `updated_at`) VALUES
-(5, 3, 'RADOUANE', 'BOURADOUAN', 'admin@bibliotheque.com', '0662460470', '2025-07-15', 'annulée', NULL, NULL, 0, '2025-07-15 10:03:17', '2025-07-15 10:04:38'),
-(6, 3, 'MEHDI', 'bouradouan', 'pierre.durand@email.com', '0662460470', '2025-07-15', 'en attente du paiement', 'TEST', NULL, 0, '2025-07-15 10:13:28', '2025-07-15 10:20:02'),
-(7, 1, 'MEHDI', 'bouradouan', 'bouradouan98@gmail.com', '0662460470', '2025-07-16', 'payée', NULL, NULL, 0, '2025-07-16 09:59:42', '2025-07-16 09:59:42');
+INSERT INTO `inscription_formations` (`id`, `formation_id`, `nom`, `prenom`, `email`, `telephone`, `dateInscription`, `statut`, `commentaire`, `created_at`, `updated_at`) VALUES
+(5, 3, 'RADOUANE', 'BOURADOUAN', 'admin@bibliotheque.com', '0662460470', '2025-07-15', 'annulée', NULL, '2025-07-15 10:03:17', '2025-07-15 10:04:38'),
+(6, 3, 'MEHDI', 'bouradouan', 'pierre.durand@email.com', '0662460470', '2025-07-15', 'en attente du paiement', 'TEST', '2025-07-15 10:13:28', '2025-07-15 10:20:02'),
+(7, 1, 'MEHDI', 'bouradouan', 'bouradouan98@gmail.com', '0662460470', '2025-07-16', 'payée', NULL, '2025-07-16 09:59:42', '2025-07-16 09:59:42'),
+(8, 3, 'MEHDI', 'chayed', 'admin@bibliotheque.com', '0662460430', '2025-09-11', 'en_attente', 'TEST', '2025-09-11 22:05:20', '2025-09-11 22:05:20');
 
 -- --------------------------------------------------------
 
@@ -222,16 +223,18 @@ CREATE TABLE `offre_emplois` (
   `lieu` varchar(255) DEFAULT NULL,
   `dateLimite` date DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `missions` text DEFAULT NULL,
+  `profil_recherche` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `offre_emplois`
 --
 
-INSERT INTO `offre_emplois` (`id`, `titre`, `description`, `typeContrat`, `salaire`, `lieu`, `dateLimite`, `created_at`, `updated_at`) VALUES
-(1, 'developer', 'laravel', 'CDI', '1234', 'marrakech', '2025-07-30', NULL, '2025-07-14 14:46:11'),
-(2, 'TECHNICIEN LABORATOIRE', '1 ANS EXPERIENCE', 'CDD', '10000', 'Marrakech', '2025-07-16', '2025-07-14 14:47:24', '2025-07-14 14:47:24');
+INSERT INTO `offre_emplois` (`id`, `titre`, `description`, `typeContrat`, `salaire`, `lieu`, `dateLimite`, `created_at`, `updated_at`, `missions`, `profil_recherche`) VALUES
+(1, 'developer', 'laravel', 'CDI', '1234', 'marrakech', '2025-07-30', NULL, '2025-07-14 14:46:11', 'TEST', 'TEST'),
+(2, 'TECHNICIEN LABORATOIRE', '1 ANS EXPERIENCE', 'CDD', '10000', 'Marrakech', '2025-07-16', '2025-07-14 14:47:24', '2025-07-14 14:47:24', 'TEST', 'TEST');
 
 -- --------------------------------------------------------
 
@@ -323,16 +326,19 @@ CREATE TABLE `stages` (
   `lieu` varchar(255) DEFAULT NULL,
   `dateLimite` date DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `typeStage` varchar(255) DEFAULT NULL,
+  `missions` text DEFAULT NULL,
+  `profil_recherche` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Déchargement des données de la table `stages`
 --
 
-INSERT INTO `stages` (`id`, `titre`, `description`, `dateDebut`, `duree`, `lieu`, `dateLimite`, `created_at`, `updated_at`) VALUES
-(1, 'Developementweb', 'stage pré-embauche', '2025-07-14', '2 mois', 'Marrakech', '2025-07-16', NULL, '2025-07-14 14:18:50'),
-(3, 'AGRO', 'TEST', '2025-07-22', '2 mois', 'Marrakech', '2025-07-26', '2025-07-14 14:37:28', '2025-07-14 14:37:28');
+INSERT INTO `stages` (`id`, `titre`, `description`, `dateDebut`, `duree`, `lieu`, `dateLimite`, `created_at`, `updated_at`, `typeStage`, `missions`, `profil_recherche`) VALUES
+(1, 'Developementweb', 'stage pré-embauche', '2025-07-14', '2 mois', 'Marrakech', '2025-07-16', NULL, '2025-09-11 22:32:48', 'Stage PFE', 'test', 'test'),
+(3, 'AGRO', 'TEST', '2025-07-22', '2 mois', 'Marrakech', '2025-07-26', '2025-07-14 14:37:28', '2025-09-11 22:33:10', 'Stage PFA', 'test', 'test');
 
 -- --------------------------------------------------------
 
@@ -473,7 +479,7 @@ ALTER TABLE `formations`
 -- AUTO_INCREMENT pour la table `inscription_formations`
 --
 ALTER TABLE `inscription_formations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT pour la table `migrations`
@@ -491,7 +497,7 @@ ALTER TABLE `offre_emplois`
 -- AUTO_INCREMENT pour la table `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=54;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=56;
 
 --
 -- AUTO_INCREMENT pour la table `stages`

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
-import { useNavigate } from 'react-router-dom'; // AJOUT: Import de useNavigate
+import { useNavigate } from 'react-router-dom';
 
 export default function AdminEmploi() {
-  const navigate = useNavigate(); // AJOUT: Initialisation de navigate
+  const navigate = useNavigate();
   const [emplois, setEmplois] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -14,6 +14,8 @@ export default function AdminEmploi() {
   const [formData, setFormData] = useState({
     titre: '',
     description: '',
+    missions: '',
+    profil_recherche: '',
     typeContrat: '',
     salaire: '',
     lieu: '',
@@ -23,9 +25,8 @@ export default function AdminEmploi() {
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     
-    // AJOUT: Vérification de l'authentification
     if (!token) {
-      navigate('/login'); // Redirection vers login si pas de token
+      navigate('/login');
       return;
     }
 
@@ -39,8 +40,6 @@ export default function AdminEmploi() {
         setEmplois(response.data);
       } catch (error) {
         console.error('Error fetching emplois:', error);
-        
-        // AJOUT: Gestion des erreurs d'authentification
         if (error.response && error.response.status === 401) {
           localStorage.removeItem('adminToken');
           navigate('/login');
@@ -53,7 +52,7 @@ export default function AdminEmploi() {
     };
 
     fetchEmplois();
-  }, [navigate]); // AJOUT: Ajout de navigate dans les dépendances
+  }, [navigate]);
 
   const filteredEmplois = emplois.filter(emploi =>
     emploi.titre.toLowerCase().includes(searchTerm.toLowerCase())
@@ -71,6 +70,8 @@ export default function AdminEmploi() {
     setFormData({
       titre: '',
       description: '',
+      missions: '',
+      profil_recherche: '',
       typeContrat: '',
       salaire: '',
       lieu: '',
@@ -85,7 +86,6 @@ export default function AdminEmploi() {
     try {
       const token = localStorage.getItem('adminToken');
       
-      // AJOUT: Vérification supplémentaire avant soumission
       if (!token) {
         navigate('/login');
         return;
@@ -123,8 +123,6 @@ export default function AdminEmploi() {
       resetForm();
     } catch (error) {
       console.error('Error saving emploi:', error);
-      
-      // AJOUT: Gestion des erreurs d'authentification
       if (error.response && error.response.status === 401) {
         localStorage.removeItem('adminToken');
         navigate('/login');
@@ -139,6 +137,8 @@ export default function AdminEmploi() {
     setFormData({
       titre: emploi.titre,
       description: emploi.description,
+      missions: emploi.missions || '',
+      profil_recherche: emploi.profil_recherche || '',
       typeContrat: emploi.typeContrat || '',
       salaire: emploi.salaire || '',
       lieu: emploi.lieu || '',
@@ -154,7 +154,6 @@ export default function AdminEmploi() {
     try {
       const token = localStorage.getItem('adminToken');
       
-      // AJOUT: Vérification supplémentaire avant suppression
       if (!token) {
         navigate('/login');
         return;
@@ -168,8 +167,6 @@ export default function AdminEmploi() {
       setEmplois(emplois.filter(emploi => emploi.id !== id));
     } catch (error) {
       console.error('Error deleting emploi:', error);
-      
-      // AJOUT: Gestion des erreurs d'authentification
       if (error.response && error.response.status === 401) {
         localStorage.removeItem('adminToken');
         navigate('/login');
@@ -248,6 +245,28 @@ export default function AdminEmploi() {
                 value={formData.description}
                 onChange={handleInputChange}
                 required
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#27C6BD]"
+              />
+            </div>
+            
+            <div className="space-y-2 md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700">Missions</label>
+              <textarea
+                name="missions"
+                value={formData.missions}
+                onChange={handleInputChange}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#27C6BD]"
+              />
+            </div>
+            
+            <div className="space-y-2 md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700">Profil recherché</label>
+              <textarea
+                name="profil_recherche"
+                value={formData.profil_recherche}
+                onChange={handleInputChange}
                 rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#27C6BD]"
               />
@@ -339,10 +358,23 @@ export default function AdminEmploi() {
           <tbody>
             {filteredEmplois.map(emploi => (
               <tr key={emploi.id} className="border-b border-gray-200 hover:bg-gray-50">
-                <td className="py-3 px-4">{emploi.titre}</td>
+                <td className="py-3 px-4">
+                  <div className="font-medium">{emploi.titre}</div>
+                  <div className="text-sm text-gray-500 mt-1 line-clamp-2">{emploi.description}</div>
+                  {emploi.missions && (
+                    <div className="text-sm text-gray-500 mt-1 line-clamp-2">
+                      <span className="font-semibold">Missions:</span> {emploi.missions}
+                    </div>
+                  )}
+                  {emploi.profil_recherche && (
+                    <div className="text-sm text-gray-500 mt-1 line-clamp-2">
+                      <span className="font-semibold">Profil:</span> {emploi.profil_recherche}
+                    </div>
+                  )}
+                </td>
                 <td className="py-3 px-4">{emploi.typeContrat || '-'}</td>
                 <td className="py-3 px-4">{emploi.lieu || '-'}</td>
-                <td className="py-3 px-4">{emploi.salaire ? `${emploi.salaire} €` : '-'}</td>
+                <td className="py-3 px-4">{emploi.salaire ? `${emploi.salaire} DHS` : '-'}</td>
                 <td className="py-3 px-4">
                   {emploi.dateLimite ? new Date(emploi.dateLimite).toLocaleDateString() : '-'}
                 </td>

@@ -10,7 +10,8 @@ class Formation extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'intitule', 'objectifs', 'contenu', 'duree', 'prerequis', 'format', 
-        'publicCible', 'prix', 'dateDebut', 'dateFin', 'placesDisponibles'
+        'publicCible', 'prix', 'dateDebut', 'dateFin', 'placesDisponibles','formateur',
+        'presentation_formateur'
     ];
 
     public function inscriptions()

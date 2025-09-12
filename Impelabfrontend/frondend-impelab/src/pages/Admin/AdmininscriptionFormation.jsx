@@ -2,10 +2,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
-import { useNavigate } from 'react-router-dom'; // AJOUT: Import de useNavigate
+import { useNavigate } from 'react-router-dom';
 
 export default function AdminInscriptionsFormation() {
-  const navigate = useNavigate(); // AJOUT: Initialisation de navigate
+  const navigate = useNavigate();
 
   /* ─────────── Helpers ─────────── */
   const getToday = () => format(new Date(), 'yyyy-MM-dd');
@@ -35,46 +35,47 @@ export default function AdminInscriptionsFormation() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFormation, setSelectedFormation] = useState('');
 
+  /* ─────────── Fonction pour charger les données ─────────── */
+  const fetchData = async () => {
+    try {
+      const token = localStorage.getItem('adminToken');
+      
+      if (!token) {
+        navigate('/login');
+        return;
+      }
+
+      setLoading(true);
+      const [insRes, formRes] = await Promise.all([
+        axios.get('http://127.0.0.1:8000/api/admin/inscriptions', {
+          headers: { Authorization: `Bearer ${token}` }
+        }),
+        axios.get('http://127.0.0.1:8000/api/admin/formations', {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+      ]);
+
+      setInscriptions(insRes.data);
+      setFormations(formRes.data);
+      setError(null);
+    } catch (err) {
+      console.error(err);
+      
+      if (err.response && err.response.status === 401) {
+        localStorage.removeItem('adminToken');
+        navigate('/login');
+      } else {
+        setError('Erreur lors du chargement des données');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   /* ─────────── Fetch initial ─────────── */
   useEffect(() => {
-    const token = localStorage.getItem('adminToken');
-    
-    // AJOUT: Vérification de l'authentification
-    if (!token) {
-      navigate('/login'); // Redirection vers login si pas de token
-      return;
-    }
-
-    const fetchData = async () => {
-      try {
-        const [insRes, formRes] = await Promise.all([
-          axios.get('http://127.0.0.1:8000/api/admin/inscriptions', {
-            headers: { Authorization: `Bearer ${token}` }
-          }),
-          axios.get('http://127.0.0.1:8000/api/admin/formations', {
-            headers: { Authorization: `Bearer ${token}` }
-          })
-        ]);
-
-        setInscriptions(insRes.data);
-        setFormations(formRes.data);
-      } catch (err) {
-        console.error(err);
-        
-        // AJOUT: Gestion des erreurs d'authentification
-        if (err.response && err.response.status === 401) {
-          localStorage.removeItem('adminToken');
-          navigate('/login');
-        } else {
-          setError('Erreur lors du chargement des données');
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchData();
-  }, [navigate]); // AJOUT: Ajout de navigate dans les dépendances
+  }, [navigate]);
 
   /* ─────────── Handlers ─────────── */
   const handleInputChange = (e) => {
@@ -101,42 +102,35 @@ export default function AdminInscriptionsFormation() {
     try {
       const token = localStorage.getItem('adminToken');
       
-      // AJOUT: Vérification supplémentaire avant soumission
       if (!token) {
         navigate('/login');
         return;
       }
 
-      let response;
-
       if (currentInscription) {
         // Mise à jour
-        response = await axios.put(
+        await axios.put(
           `http://127.0.0.1:8000/api/admin/inscriptions/${currentInscription.id}`,
           formData,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-
-        setInscriptions(inscriptions.map(i =>
-          i.id === currentInscription.id ? response.data.inscription : i
-        ));
       } else {
         // Création
-        response = await axios.post(
+        await axios.post(
           `http://127.0.0.1:8000/api/admin/inscriptions/${formData.formation_id}`,
           formData,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-
-        setInscriptions([...inscriptions, response.data.inscription]);
       }
 
+      // Recharger les données après modification
+      await fetchData();
+      
       setIsFormVisible(false);
       resetForm();
     } catch (err) {
       console.error(err);
       
-      // AJOUT: Gestion des erreurs d'authentification
       if (err.response && err.response.status === 401) {
         localStorage.removeItem('adminToken');
         navigate('/login');
@@ -165,11 +159,10 @@ export default function AdminInscriptionsFormation() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette inscription ?')) return;
+    if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette inscription ?')) return;
     try {
       const token = localStorage.getItem('adminToken');
       
-      // AJOUT: Vérification supplémentaire avant suppression
       if (!token) {
         navigate('/login');
         return;
@@ -178,11 +171,12 @@ export default function AdminInscriptionsFormation() {
       await axios.delete(`http://127.0.0.1:8000/api/admin/inscriptions/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setInscriptions(inscriptions.filter(i => i.id !== id));
+      
+      // Recharger les données après suppression
+      await fetchData();
     } catch (err) {
       console.error(err);
       
-      // AJOUT: Gestion des erreurs d'authentification
       if (err.response && err.response.status === 401) {
         localStorage.removeItem('adminToken');
         navigate('/login');
@@ -201,12 +195,12 @@ export default function AdminInscriptionsFormation() {
   });
 
   /* ─────────── Rendu ─────────── */
-  if (loading) return <div className="text-center py-8">Chargement en cours…</div>;
-  if (error)   return <div className="text-center py-8 text-red-500">{error}</div>;
+  if (loading) return <div className="text-center py-8">Chargement en cours...</div>;
+  if (error) return <div className="text-center py-8 text-red-500">{error}</div>;
 
   return (
     <div className="bg-white rounded-lg shadow-md p-4 md:p-6">
-      {/* En‑tête */}
+      {/* En-tête */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <h2 className="text-2xl font-bold text-[#27C6BD]">Gestion des inscriptions aux formations</h2>
         <button
@@ -243,7 +237,7 @@ export default function AdminInscriptionsFormation() {
       {isFormVisible && (
         <div className="bg-gray-50 p-4 md:p-6 rounded-lg mb-6 shadow-sm">
           <h3 className="text-lg font-semibold mb-4 text-gray-800">
-            {currentInscription ? 'Modifier l’inscription' : 'Nouvelle inscription'}
+            {currentInscription ? "Modifier l'inscription" : "Nouvelle inscription"}
           </h3>
 
           <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -313,7 +307,6 @@ export default function AdminInscriptionsFormation() {
                 <option value="payée">Payée</option>
                 <option value="confirmée">Confirmée</option>
                 <option value="annulée">Annulée</option>
-                <option value="terminée">Terminée</option>
               </select>
             </div>
 
@@ -359,7 +352,7 @@ export default function AdminInscriptionsFormation() {
                 type="submit"
                 className="px-4 py-2 bg-[#27C6BD] text-white rounded-md hover:bg-[#1fa59c]"
               >
-                {currentInscription ? 'Mettre à jour' : 'Créer l’inscription'}
+                {currentInscription ? 'Mettre à jour' : "Créer l'inscription"}
               </button>
             </div>
           </form>

@@ -9,7 +9,7 @@ class OffreEmploi extends Model
 {
     protected $table = 'offre_emplois';
     protected $primaryKey = 'id';
-    protected $fillable = ['titre', 'description', 'typeContrat', 'salaire', 'lieu', 'dateLimite'];
+    protected $fillable = ['titre', 'description', 'typeContrat', 'salaire', 'lieu', 'dateLimite', 'missions', 'profil_recherche'];
 
     public function candidatures()
     {

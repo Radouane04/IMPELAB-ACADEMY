@@ -10,7 +10,7 @@ class CandidatureStage extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'stage_id', 'nom', 'prenom', 'email', 'telephone', 
-        'dateCandidature', 'cv', 'lettreMotivation', 'type'
+        'dateCandidature', 'cv', 'lettreMotivation'
     ];
 
     public function stage()

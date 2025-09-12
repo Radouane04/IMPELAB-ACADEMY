@@ -11,7 +11,7 @@ class CandidatureEmploiController extends Controller
         return CandidatureEmploi::all();
     }
 
-    public function store(Request $request)
+    public function store(Request $request , $id)
 {
     $validated = $request->validate([
         'nom' => 'required|string',
@@ -23,7 +23,7 @@ class CandidatureEmploiController extends Controller
         'lettreMotivation' => 'nullable|file|mimes:pdf,doc,docx',
     ]);
 
-    $validated['offreEmploi_id'] = $request->offreEmploi_id; // injecte l'id de l'URL ici
+     $validated['offreEmploi_id'] = $id;
 
     // Stockage des fichiers
        $validated['cv'] = $request->file('cv')->store('cv', 'public');

@@ -18,7 +18,7 @@ export default function CandidatureStagePage() {
     email: '',
     telephone: '',
     dateCandidature: new Date().toISOString().split('T')[0],
-    type: '',
+
   });
 
   const [cv, setCv] = useState(null);
@@ -232,24 +232,7 @@ export default function CandidatureStagePage() {
                       </div>
                     </div>
                   </div>
-
-                  {/* Type de stage */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Type de stage</label>
-                    <div className="relative">
-                      <input
-                        name="type"
-                        type="text"
-                        value={formData.type}
-                        onChange={handleChange}
-                        className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#27C6BD] focus:border-[#27C6BD] transition"
-                        placeholder="Ex: Stage PFE, stage d'été..."
-                      />
-                      <FiFileText className="absolute left-3 top-3.5 text-gray-400" />
-                    </div>
-                  </div>
                 </div>
-
                 {/* Section documents */}
                 <div className="space-y-6">
                   <h3 className="text-xl font-bold text-gray-800 flex items-center">

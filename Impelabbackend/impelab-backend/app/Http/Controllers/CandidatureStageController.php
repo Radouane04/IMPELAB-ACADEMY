@@ -22,7 +22,6 @@ class CandidatureStageController extends Controller
             'dateCandidature' => 'required|date',
             'cv' => 'required|file|mimes:pdf,doc,docx',
             'lettreMotivation' => 'nullable|file|mimes:pdf,doc,docx',
-            'type' => 'nullable|string'
         ]);
     $validated['stage_id'] = $id; // injecte l'id de l'URL ici
 

@@ -21,8 +21,6 @@ return new class extends Migration
             $table->date('dateInscription')->default(now());
             $table->string('statut')->default('en attente');
             $table->text('commentaire')->nullable();
-            $table->string('otpCode')->nullable();
-            $table->boolean('otpValide')->default(false);
             $table->timestamps();
         });
     }

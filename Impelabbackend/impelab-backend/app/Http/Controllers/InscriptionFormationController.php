@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\InscriptionFormation;
+use App\Notifications\NouvelleInscriptionFormation;
+use Illuminate\Support\Facades\Notification;
+
 
 class InscriptionFormationController extends Controller
 {
@@ -11,8 +14,7 @@ class InscriptionFormationController extends Controller
     {
         return InscriptionFormation::with('formation')->get();
     }
-
-   public function store(Request $request, $id)
+public function store(Request $request, $id)
 {
     $validated = $request->validate([
         'nom' => 'required|string',
@@ -22,13 +24,22 @@ class InscriptionFormationController extends Controller
         'dateInscription' => 'required|date',
         'statut' => 'nullable|string',
         'commentaire' => 'nullable|string',
-        'otpCode' => 'nullable|string',
-        'otpValide' => 'boolean',
     ]);
 
+    // Ajout de l'ID de la formation
     $validated['formation_id'] = $id;
 
-    return InscriptionFormation::create($validated);
+    // Création de l'inscription
+    $inscription = InscriptionFormation::create($validated);
+
+    // 🔁 Charge la relation formation pour l'utiliser dans le mail
+    $inscription->load('formation');
+
+    // 🔔 Envoie d'un email à l'admin
+    $adminEmail = config('mail.admin_email'); 
+    Notification::route('mail', $adminEmail)->notify(new NouvelleInscriptionFormation($inscription));
+
+    return $inscription;
 }
 
     public function destroy($id)

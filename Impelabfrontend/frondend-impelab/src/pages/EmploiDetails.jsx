@@ -2,7 +2,19 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiCalendar, FiMapPin, FiDollarSign, FiArrowLeft, FiRefreshCw, FiUser, FiFileText, FiCheckCircle, FiBriefcase } from 'react-icons/fi';
+import { 
+  FiCalendar, 
+  FiMapPin, 
+  FiDollarSign, 
+  FiArrowLeft, 
+  FiRefreshCw, 
+  FiUser, 
+  FiFileText, 
+  FiCheckCircle, 
+  FiBriefcase,
+  FiList,
+  FiAward
+} from 'react-icons/fi';
 import { format, parseISO } from 'date-fns';
 import fr from 'date-fns/locale/fr';
 
@@ -32,6 +44,7 @@ export default function EmploiDetails() {
   }, [id]);
 
   const formatDate = (dateString) => {
+    if (!dateString) return 'Non spécifiée';
     return format(parseISO(dateString), 'PPP', { locale: fr });
   };
 
@@ -128,14 +141,16 @@ export default function EmploiDetails() {
             <div className="flex flex-wrap items-center gap-4 text-sm md:text-base">
               <span className="flex items-center bg-white/20 px-3 py-1 rounded-full">
                 <FiMapPin className="mr-1" /> 
-                {emploi.lieu}
+                {emploi.lieu || 'Non spécifié'}
               </span>
-              <span className="flex items-center bg-white/20 px-3 py-1 rounded-full">
-                <FiBriefcase className="mr-1" /> {emploi.typeContrat}
-              </span>
+              {emploi.typeContrat && (
+                <span className="flex items-center bg-white/20 px-3 py-1 rounded-full">
+                  <FiBriefcase className="mr-1" /> {emploi.typeContrat}
+                </span>
+              )}
               {emploi.salaire && (
                 <span className="flex items-center bg-white/20 px-3 py-1 rounded-full">
-                  <FiDollarSign className="mr-1" /> {emploi.salaire} €
+                  <FiDollarSign className="mr-1" /> {emploi.salaire}
                 </span>
               )}
             </div>
@@ -150,25 +165,12 @@ export default function EmploiDetails() {
                     <FiFileText className="mr-2" /> Description du poste
                   </h2>
                   <div className="prose max-w-none text-gray-700">
-                    {emploi.description.split('\n').map((paragraph, i) => (
-                      <p key={i} className="mb-4 last:mb-0">{paragraph}</p>
-                    ))}
-                  </div>
-                </motion.div>
-
-                <motion.div variants={itemVariants} className="mb-8">
-                  <h2 className="text-2xl font-bold text-[#27C6BD] mb-4 flex items-center">
-                    <FiUser className="mr-2" /> Profil recherché
-                  </h2>
-                  <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-                    {emploi.profil ? (
-                      <ul className="list-disc pl-5 space-y-2">
-                        {emploi.profil.split('\n').map((item, i) => (
-                          <li key={i} className="text-gray-700">{item}</li>
-                        ))}
-                      </ul>
+                    {emploi.description ? (
+                      emploi.description.split('\n').map((paragraph, i) => (
+                        <p key={i} className="mb-4 last:mb-0">{paragraph}</p>
+                      ))
                     ) : (
-                      <p className="text-gray-500">Non spécifié</p>
+                      <p className="text-gray-500">Aucune description disponible</p>
                     )}
                   </div>
                 </motion.div>
@@ -176,7 +178,7 @@ export default function EmploiDetails() {
                 {emploi.missions && (
                   <motion.div variants={itemVariants} className="mb-8">
                     <h2 className="text-2xl font-bold text-[#27C6BD] mb-4 flex items-center">
-                      <FiCheckCircle className="mr-2" /> Missions
+                      <FiList className="mr-2" /> Missions principales
                     </h2>
                     <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
                       <ul className="space-y-3">
@@ -190,6 +192,26 @@ export default function EmploiDetails() {
                     </div>
                   </motion.div>
                 )}
+
+                <motion.div variants={itemVariants} className="mb-8">
+                  <h2 className="text-2xl font-bold text-[#27C6BD] mb-4 flex items-center">
+                    <FiUser className="mr-2" /> Profil recherché
+                  </h2>
+                  <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    {emploi.profil_recherche ? (
+                      <ul className="space-y-3">
+                        {emploi.profil_recherche.split('\n').map((item, i) => (
+                          <li key={i} className="flex items-start">
+                            <span className="text-[#27C6BD] mr-2">•</span>
+                            <span className="text-gray-700">{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-gray-500">Non spécifié</p>
+                    )}
+                  </div>
+                </motion.div>
               </div>
 
               {/* Sidebar */}
@@ -200,23 +222,25 @@ export default function EmploiDetails() {
                 >
                   <h3 className="text-xl font-bold text-gray-800 mb-6 pb-2 border-b border-gray-200">Détails de l'offre</h3>
                   
-                  <InfoCard 
-                    icon={<FiBriefcase />}
-                    label="Type de contrat"
-                    value={emploi.typeContrat}
-                  />
+                  {emploi.typeContrat && (
+                    <InfoCard 
+                      icon={<FiBriefcase />}
+                      label="Type de contrat"
+                      value={emploi.typeContrat}
+                    />
+                  )}
                   
                   <InfoCard 
                     icon={<FiMapPin />}
                     label="Lieu"
-                    value={emploi.lieu}
+                    value={emploi.lieu || 'Non spécifié'}
                   />
                   
                   {emploi.salaire && (
                     <InfoCard 
                       icon={<FiDollarSign />}
                       label="Salaire"
-                      value={`${emploi.salaire} €`}
+                      value={emploi.salaire}
                     />
                   )}
                   
@@ -224,39 +248,24 @@ export default function EmploiDetails() {
                     icon={<FiCalendar />}
                     label="Date limite"
                     value={formatDate(emploi.dateLimite)}
-                    warning={new Date(emploi.dateLimite) < new Date()}
+                    warning={emploi.dateLimite && new Date(emploi.dateLimite) < new Date()}
                   />
-                  
-                  {emploi.avantages && (
-                    <div className="mb-4 pb-4 border-b border-gray-200">
-                      <div className="flex items-start">
-                        <div className="p-2 rounded-full mr-3 mt-1 bg-gray-100 text-gray-600">
-                          <FiCheckCircle />
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-medium text-gray-500">Avantages</h4>
-                          <ul className="list-disc pl-5 mt-1 space-y-1 text-gray-800">
-                            {emploi.avantages.split('\n').map((avantage, i) => (
-                              <li key={i} className="text-sm">{avantage}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  )}
 
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => navigate(`/emplois/${emploi.id}/candidature`)}
+                    disabled={emploi.dateLimite && new Date(emploi.dateLimite) < new Date()}
                     className={`mt-6 w-full py-3 px-4 rounded-lg font-bold text-white transition-all
-                      bg-gradient-to-r from-[#27C6BD] to-[#2196F3] hover:from-[#1fa59c] hover:to-[#1e88e5] hover:shadow-md
+                      ${emploi.dateLimite && new Date(emploi.dateLimite) < new Date() 
+                        ? 'bg-gray-400 cursor-not-allowed' 
+                        : 'bg-gradient-to-r from-[#27C6BD] to-[#2196F3] hover:from-[#1fa59c] hover:to-[#1e88e5] hover:shadow-md'}
                       focus:outline-none focus:ring-2 focus:ring-[#27C6BD] focus:ring-opacity-50 flex items-center justify-center`}
                   >
                     Postuler à cet emploi
                   </motion.button>
 
-                  {new Date(emploi.dateLimite) < new Date() && (
+                  {emploi.dateLimite && new Date(emploi.dateLimite) < new Date() && (
                     <p className="text-sm text-red-500 mt-2 text-center">
                       La date limite de candidature est dépassée
                     </p>
@@ -268,23 +277,27 @@ export default function EmploiDetails() {
         </motion.div>
 
         {/* Additional sections */}
-        {emploi.avantages && (
-          <motion.div variants={itemVariants} className="mt-12 bg-white rounded-2xl shadow-xl overflow-hidden">
-            <div className="p-8">
-              <h2 className="text-2xl font-bold text-[#27C6BD] mb-6">Avantages supplémentaires</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {emploi.avantages.split('\n').map((avantage, i) => (
-                  <AdvantageItem 
-                    key={i}
-                    icon={<FiCheckCircle className="text-[#27C6BD] text-2xl" />}
-                    title={`Avantage #${i+1}`}
-                    description={avantage}
-                  />
-                ))}
-              </div>
+        <motion.div variants={itemVariants} className="mt-12 bg-white rounded-2xl shadow-xl overflow-hidden">
+          <div className="p-8">
+            <h2 className="text-2xl font-bold text-[#27C6BD] mb-6">Comment postuler</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <AdvantageItem 
+                icon={<FiAward className="text-[#27C6BD] text-2xl" />}
+                title="Processus de recrutement"
+                description="1. Envoi de votre CV et lettre de motivation
+                2. Entretien téléphonique
+                3. Entretien en présentiel
+                4. Réponse sous 15 jours"
+              />
+              <AdvantageItem 
+                icon={<FiCheckCircle className="text-[#27C6BD] text-2xl" />}
+                title="Documents requis"
+                description="• CV à jour
+                • Lettre de motivation"
+              />
             </div>
-          </motion.div>
-        )}
+          </div>
+        </motion.div>
       </motion.div>
     </div>
   );
@@ -318,7 +331,9 @@ function AdvantageItem({ icon, title, description }) {
         <div className="mr-3">{icon}</div>
         <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
       </div>
-      <p className="text-gray-600 ml-9">{description}</p>
+      <div className="ml-9 text-gray-600 whitespace-pre-line">
+        {description}
+      </div>
     </motion.div>
   );
 }

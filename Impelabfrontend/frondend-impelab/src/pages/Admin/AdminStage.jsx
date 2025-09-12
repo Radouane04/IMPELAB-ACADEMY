@@ -15,6 +15,9 @@ export default function AdminStages() {
     titre: '',
     description: '',
     dateDebut: '',
+    typeStage: '',
+    missions: '',
+    profil_recherche: '',
     duree: '',
     lieu: '',
     dateLimite: ''
@@ -23,7 +26,6 @@ export default function AdminStages() {
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     
-    // Redirection si non authentifié
     if (!token) {
       navigate('/login');
       return;
@@ -40,7 +42,6 @@ export default function AdminStages() {
       } catch (error) {
         console.error('Error fetching stages:', error);
         if (error.response && error.response.status === 401) {
-          // Redirection si token invalide ou expiré
           navigate('/login');
         } else {
           setError('Erreur lors du chargement des stages');
@@ -70,6 +71,9 @@ export default function AdminStages() {
       titre: '',
       description: '',
       dateDebut: '',
+      typeStage: '',
+      missions: '',
+      profil_recherche: '',
       duree: '',
       lieu: '',
       dateLimite: ''
@@ -133,6 +137,9 @@ export default function AdminStages() {
       titre: stage.titre,
       description: stage.description,
       dateDebut: stage.dateDebut ? format(parseISO(stage.dateDebut), 'yyyy-MM-dd') : '',
+      typeStage: stage.typeStage || '',
+      missions: stage.missions || '',
+      profil_recherche: stage.profil_recherche || '',
       duree: stage.duree || '',
       lieu: stage.lieu || '',
       dateLimite: stage.dateLimite ? format(parseISO(stage.dateLimite), 'yyyy-MM-dd') : ''
@@ -242,12 +249,50 @@ export default function AdminStages() {
             </div>
             
             <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Type de stage</label>
+              <select
+                name="typeStage"
+                value={formData.typeStage}
+                onChange={handleInputChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#27C6BD]"
+              >
+                  <option value="">Sélectionnez un type</option>
+                  <option value=" Stage PFE">Projet de fin d'études (PFE)</option>
+                  <option value=" Stage PFA">Projet de fin d’année (PFA)</option>
+                  <option value=" Stage d'observation">Stage d'observation</option>
+                  <option value=" Stage de pré-embauche">Stage de pré-embauche</option>
+              </select>
+            </div>
+            
+            <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Date de début</label>
               <input
                 type="date"
                 name="dateDebut"
                 value={formData.dateDebut}
                 onChange={handleInputChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#27C6BD]"
+              />
+            </div>
+            
+            <div className="space-y-2 md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700">Missions</label>
+              <textarea
+                name="missions"
+                value={formData.missions}
+                onChange={handleInputChange}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#27C6BD]"
+              />
+            </div>
+            
+            <div className="space-y-2 md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700">Profil recherché</label>
+              <textarea
+                name="profil_recherche"
+                value={formData.profil_recherche}
+                onChange={handleInputChange}
+                rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#27C6BD]"
               />
             </div>
@@ -312,25 +357,28 @@ export default function AdminStages() {
           <thead>
             <tr className="bg-gray-100">
               <th className="py-3 px-4 text-left">Titre</th>
+              <th className="py-3 px-4 text-left">Type</th>
               <th className="py-3 px-4 text-left">Lieu</th>
               <th className="py-3 px-4 text-left">Date début</th>
               <th className="py-3 px-4 text-left">Durée</th>
-              <th className="py-3 px-4 text-left">Date limite</th>
               <th className="py-3 px-4 text-left">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredStages.map(stage => (
               <tr key={stage.id} className="border-b border-gray-200 hover:bg-gray-50">
-                <td className="py-3 px-4">{stage.titre}</td>
+                <td className="py-3 px-4">
+                  <div className="font-medium">{stage.titre}</div>
+                  {stage.typeStage && (
+                    <div className="text-sm text-gray-500">Type: {stage.typeStage}</div>
+                  )}
+                </td>
+                <td className="py-3 px-4">{stage.typeStage || '-'}</td>
                 <td className="py-3 px-4">{stage.lieu || '-'}</td>
                 <td className="py-3 px-4">
                   {stage.dateDebut ? new Date(stage.dateDebut).toLocaleDateString() : '-'}
                 </td>
                 <td className="py-3 px-4">{stage.duree || '-'}</td>
-                <td className="py-3 px-4">
-                  {stage.dateLimite ? new Date(stage.dateLimite).toLocaleDateString() : '-'}
-                </td>
                 <td className="py-3 px-4">
                   <div className="flex gap-4">
                     <button

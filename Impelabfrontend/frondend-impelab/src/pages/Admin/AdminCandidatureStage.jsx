@@ -17,7 +17,6 @@ export default function AdminCandidaturesStages() {
     email: '',
     telephone: '',
     stage_id: '',
-    type: '',
     dateCandidature: new Date().toISOString().split('T')[0],
   });
   const [cvFile, setCvFile] = useState(null);
@@ -102,7 +101,6 @@ export default function AdminCandidaturesStages() {
       email: '',
       telephone: '',
       stage_id: '',
-      type: '',
       dateCandidature: new Date().toISOString().split('T')[0],
     });
   };
@@ -200,7 +198,6 @@ export default function AdminCandidaturesStages() {
       email: c.email || '',
       telephone: c.telephone || '',
       stage_id: c.stage_id || '',
-      type: c.type || '',
       dateCandidature: c.dateCandidature
         ? c.dateCandidature.split('T')[0]
         : new Date().toISOString().split('T')[0],
@@ -384,27 +381,6 @@ export default function AdminCandidaturesStages() {
               />
             </div>
 
-            {/* Type de stage (select) */}
-            <div>
-              <label htmlFor="type" className="block text-sm font-medium">
-                Type de Stage *
-              </label>
-              <select
-                id="type"
-                name="type"
-                value={formData.type}
-                onChange={handleInputChange}
-                required
-                className="w-full px-3 py-2 border rounded-md"
-              >
-                <option value="">Sélectionner un type...</option>
-                <option value="PFE">PFE</option>
-                <option value="PFA">PFA</option>
-                <option value="Pre-embauche">Pre-embauche</option>
-                <option value="Alternance">Alternance</option>
-              </select>
-            </div>
-
             {/* Offre de Stage */}
             <div>
               <label
@@ -541,7 +517,6 @@ export default function AdminCandidaturesStages() {
                 'Téléphone',
                 'Date',
                 'Stage',
-                'Type',
                 'CV',
                 'LM',
                 'Actions',
@@ -578,7 +553,6 @@ export default function AdminCandidaturesStages() {
                   <td className="px-4 py-3">
                     {c.stage_id ? getStageTitle(c.stage_id) : '-'}
                   </td>
-                  <td className="px-4 py-3">{c.type || '-'}</td>
                   <td className="px-4 py-3">
                     {c.cv ? (
                       <a

@@ -140,7 +140,7 @@ export default function FormationsList() {
                     {formation.duree}
                   </span>
                   <span className="text-lg font-semibold text-gray-900">
-                    {formation.prix} €
+                    {formation.prix} DHS
                   </span>
                 </div>
                 

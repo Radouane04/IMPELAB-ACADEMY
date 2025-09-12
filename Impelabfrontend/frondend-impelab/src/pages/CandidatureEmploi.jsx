@@ -226,7 +226,7 @@ export default function CandidatureEmploiPage() {
                           value={formData.telephone}
                           onChange={handleChange}
                           className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#27C6BD] focus:border-[#27C6BD] transition"
-                          placeholder="06 12 34 56 78"
+                          placeholder="06 00 00 00 00"
                         />
                         <FiPhone className="absolute left-3 top-3.5 text-gray-400" />
                       </div>

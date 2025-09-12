@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { format, parseISO } from 'date-fns';
-import { useNavigate } from 'react-router-dom'; // AJOUT: Import de useNavigate
+import { useNavigate } from 'react-router-dom';
 
 export default function AdminFormation() {
-  const navigate = useNavigate(); // AJOUT: Initialisation de navigate
+  const navigate = useNavigate();
   const [formations, setFormations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -22,15 +22,16 @@ export default function AdminFormation() {
     prix: '',
     dateDebut: '',
     dateFin: '',
-    placesDisponibles: ''
+    placesDisponibles: '',
+    formateur: '',
+    presentation_formateur: ''
   });
 
   useEffect(() => {
     const token = localStorage.getItem('adminToken');
     
-    // AJOUT: Vérification de l'authentification
     if (!token) {
-      navigate('/login'); // Redirection vers login si pas de token
+      navigate('/login');
       return;
     }
 
@@ -44,8 +45,6 @@ export default function AdminFormation() {
         setFormations(response.data);
       } catch (error) {
         console.error('Error fetching formations:', error);
-        
-        // AJOUT: Gestion des erreurs d'authentification
         if (error.response && error.response.status === 401) {
           localStorage.removeItem('adminToken');
           navigate('/login');
@@ -58,7 +57,7 @@ export default function AdminFormation() {
     };
 
     fetchFormations();
-  }, [navigate]); // AJOUT: Ajout de navigate dans les dépendances
+  }, [navigate]);
 
   const filteredFormations = formations.filter(formation =>
     formation.intitule.toLowerCase().includes(searchTerm.toLowerCase())
@@ -84,7 +83,9 @@ export default function AdminFormation() {
       prix: '',
       dateDebut: '',
       dateFin: '',
-      placesDisponibles: ''
+      placesDisponibles: '',
+      formateur: '',
+      presentation_formateur: ''
     });
     setCurrentFormation(null);
   };
@@ -95,7 +96,6 @@ export default function AdminFormation() {
     try {
       const token = localStorage.getItem('adminToken');
       
-      // AJOUT: Vérification supplémentaire avant soumission
       if (!token) {
         navigate('/login');
         return;
@@ -133,8 +133,6 @@ export default function AdminFormation() {
       resetForm();
     } catch (error) {
       console.error('Error saving formation:', error);
-      
-      // AJOUT: Gestion des erreurs d'authentification
       if (error.response && error.response.status === 401) {
         localStorage.removeItem('adminToken');
         navigate('/login');
@@ -157,7 +155,9 @@ export default function AdminFormation() {
       prix: formation.prix || '',
       dateDebut: formation.dateDebut ? format(parseISO(formation.dateDebut), 'yyyy-MM-dd') : '',
       dateFin: formation.dateFin ? format(parseISO(formation.dateFin), 'yyyy-MM-dd') : '',
-      placesDisponibles: formation.placesDisponibles || ''
+      placesDisponibles: formation.placesDisponibles || '',
+      formateur: formation.formateur || '',
+      presentation_formateur: formation.presentation_formateur || ''
     });
     setIsFormVisible(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -169,7 +169,6 @@ export default function AdminFormation() {
     try {
       const token = localStorage.getItem('adminToken');
       
-      // AJOUT: Vérification supplémentaire avant suppression
       if (!token) {
         navigate('/login');
         return;
@@ -183,8 +182,6 @@ export default function AdminFormation() {
       setFormations(formations.filter(formation => formation.id !== id));
     } catch (error) {
       console.error('Error deleting formation:', error);
-      
-      // AJOUT: Gestion des erreurs d'authentification
       if (error.response && error.response.status === 401) {
         localStorage.removeItem('adminToken');
         navigate('/login');
@@ -323,7 +320,7 @@ export default function AdminFormation() {
             </div>
             
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Prix (€)</label>
+              <label className="block text-sm font-medium text-gray-700">Prix (DHS)</label>
               <input
                 type="number"
                 name="prix"
@@ -366,6 +363,28 @@ export default function AdminFormation() {
               />
             </div>
             
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Formateur</label>
+              <input
+                type="text"
+                name="formateur"
+                value={formData.formateur}
+                onChange={handleInputChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#27C6BD]"
+              />
+            </div>
+            
+            <div className="space-y-2 md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700">Présentation du formateur</label>
+              <textarea
+                name="presentation_formateur"
+                value={formData.presentation_formateur}
+                onChange={handleInputChange}
+                rows={3}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#27C6BD]"
+              />
+            </div>
+            
             <div className="md:col-span-2 flex justify-end space-x-4 pt-4">
               <button
                 type="button"
@@ -397,15 +416,23 @@ export default function AdminFormation() {
               <th className="py-3 px-4 text-left">Prix</th>
               <th className="py-3 px-4 text-left">Dates</th>
               <th className="py-3 px-4 text-left">Places</th>
+              <th className="py-3 px-4 text-left">Formateur</th>
               <th className="py-3 px-4 text-left">Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredFormations.map(formation => (
               <tr key={formation.id} className="border-b border-gray-200 hover:bg-gray-50">
-                <td className="py-3 px-4">{formation.intitule}</td>
+                <td className="py-3 px-4">
+                  <div className="font-medium">{formation.intitule}</div>
+                  {formation.formateur && (
+                    <div className="text-sm text-gray-500 mt-1">
+                      <span className="font-semibold">Formateur:</span> {formation.formateur}
+                    </div>
+                  )}
+                </td>
                 <td className="py-3 px-4">{formation.duree || '-'}</td>
-                <td className="py-3 px-4">{formation.prix ? `${formation.prix} €` : '-'}</td>
+                <td className="py-3 px-4">{formation.prix ? `${formation.prix} DHS` : '-'}</td>
                 <td className="py-3 px-4">
                   {formation.dateDebut ? (
                     <>
@@ -415,6 +442,7 @@ export default function AdminFormation() {
                   ) : '-'}
                 </td>
                 <td className="py-3 px-4">{formation.placesDisponibles || '-'}</td>
+                <td className="py-3 px-4">{formation.formateur || '-'}</td>
                 <td className="py-3 px-4">
                   <div className="flex gap-4">
                     <button

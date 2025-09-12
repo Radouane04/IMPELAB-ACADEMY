@@ -21,7 +21,6 @@ return new class extends Migration
             $table->date('dateCandidature')->default(now());
             $table->string('cv')->nullable();
             $table->string('lettreMotivation')->nullable();
-            $table->string('type'); // spontanée ou offre
             $table->timestamps();
         });
     }

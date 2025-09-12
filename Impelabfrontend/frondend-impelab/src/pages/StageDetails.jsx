@@ -1,8 +1,18 @@
+// src/pages/StageDetails.jsx
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiCalendar, FiClock, FiMapPin, FiDollarSign, FiArrowLeft, FiRefreshCw, FiUser, FiFileText, FiCheckCircle } from 'react-icons/fi';
+import {
+  FiCalendar,
+  FiClock,
+  FiMapPin,
+  FiArrowLeft,
+  FiRefreshCw,
+  FiUser,
+  FiFileText,
+  FiCheckCircle
+} from 'react-icons/fi';
 import { format, parseISO } from 'date-fns';
 import fr from 'date-fns/locale/fr';
 
@@ -39,7 +49,6 @@ export default function StageDetails() {
     navigate(-1);
   };
 
-  // Animation variants
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -99,7 +108,6 @@ export default function StageDetails() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Bouton retour isolé et visible */}
       <div className="container mx-auto px-4 pt-6">
         <motion.button 
           onClick={goBack}
@@ -122,7 +130,6 @@ export default function StageDetails() {
           variants={itemVariants}
           className="bg-white rounded-2xl shadow-xl overflow-hidden"
         >
-          {/* Header with gradient */}
           <div className="bg-gradient-to-r from-[#27C6BD] to-[#2196F3] p-8 text-white">
             <h1 className="text-3xl md:text-4xl font-bold mb-2">{stage.titre}</h1>
             <div className="flex flex-wrap items-center gap-4 text-sm md:text-base">
@@ -142,33 +149,59 @@ export default function StageDetails() {
 
           <div className="p-6 md:p-8">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Main content */}
+              {/* Contenu principal */}
               <div className="lg:col-span-2">
+                {/* Description */}
                 <motion.div variants={itemVariants} className="mb-8">
                   <h2 className="text-2xl font-bold text-[#27C6BD] mb-4 flex items-center">
                     <FiFileText className="mr-2" /> Description du stage
                   </h2>
                   <div className="prose max-w-none text-gray-700">
-                    {stage.description.split('\n').map((paragraph, i) => (
-                      <p key={i} className="mb-4 last:mb-0">{paragraph}</p>
+                    {stage.description?.split('\n').map((p, i) => (
+                      <p key={i} className="mb-4">{p}</p>
                     ))}
                   </div>
                 </motion.div>
 
-                {/* <motion.div variants={itemVariants} className="mb-8">
+                {/* Type de stage */}
+                <motion.div variants={itemVariants} className="mb-8">
+                  <h2 className="text-2xl font-bold text-[#27C6BD] mb-4 flex items-center">
+                    <FiUser className="mr-2" /> Type de stage
+                  </h2>
+                  <p className="text-gray-700">{stage.typeStage || "Non spécifié"}</p>
+                </motion.div>
+
+                {/* Missions */}
+                <motion.div variants={itemVariants} className="mb-8">
+                  <h2 className="text-2xl font-bold text-[#27C6BD] mb-4 flex items-center">
+                    <FiFileText className="mr-2" /> Missions
+                  </h2>
+                  <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    {stage.missions ? (
+                      stage.missions.split('\n').map((paragraph, i) => (
+                        <p key={i} className="mb-3 last:mb-0 text-gray-700">{paragraph}</p>
+                      ))
+                    ) : (
+                      <p className="text-gray-500">Non spécifiées</p>
+                    )}
+                  </div>
+                </motion.div>
+
+                {/* Profil recherché */}
+                <motion.div variants={itemVariants} className="mb-8">
                   <h2 className="text-2xl font-bold text-[#27C6BD] mb-4 flex items-center">
                     <FiUser className="mr-2" /> Profil recherché
                   </h2>
                   <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-                    {stage.profil ? (
-                      stage.profil.split('\n').map((paragraph, i) => (
+                    {stage.profil_recherche ? (
+                      stage.profil_recherche.split('\n').map((paragraph, i) => (
                         <p key={i} className="mb-3 last:mb-0 text-gray-700">{paragraph}</p>
                       ))
                     ) : (
-                      <p className="text-gray-500">Aucun profil spécifique requis</p>
+                      <p className="text-gray-500">Non spécifié</p>
                     )}
                   </div>
-                </motion.div> */}
+                </motion.div>
               </div>
 
               {/* Sidebar */}
@@ -179,42 +212,14 @@ export default function StageDetails() {
                 >
                   <h3 className="text-xl font-bold text-gray-800 mb-6 pb-2 border-b border-gray-200">Détails pratiques</h3>
                   
-                  <InfoCard 
-                    icon={<FiCalendar />}
-                    label="Date de début"
-                    value={formatDate(stage.dateDebut)}
-                  />
-                  
-                  <InfoCard 
-                    icon={<FiCalendar />}
-                    label="Date limite de candidature"
-                    value={formatDate(stage.dateLimite)}
-                    warning={new Date(stage.dateLimite) < new Date()}
-                  />
-                  
-                  <InfoCard 
-                    icon={<FiClock />}
-                    label="Durée"
-                    value={stage.duree}
-                  />
-                  
-                  <InfoCard 
-                    icon={<FiMapPin />}
-                    label="Lieu"
-                    value={stage.lieu}
-                  />
-                  
-                  {/* <InfoCard 
-                    icon={<FiDollarSign />}
-                    label="Rémunération"
-                    value={stage.remuneration || "Non spécifiée"}
-                  /> */}
+                  <InfoCard icon={<FiCalendar />} label="Date de début" value={formatDate(stage.dateDebut)} />
+                  <InfoCard icon={<FiCalendar />} label="Date limite de candidature" value={formatDate(stage.dateLimite)} warning={new Date(stage.dateLimite) < new Date()} />
+                  <InfoCard icon={<FiClock />} label="Durée" value={stage.duree} />
+                  <InfoCard icon={<FiMapPin />} label="Lieu" value={stage.lieu} />
 
                   <button
                     onClick={() => navigate(`/stages/${stage.id}/candidature`)}
-                    className={`mt-6 w-full py-3 px-4 rounded-lg font-bold text-white transition-all
-                      bg-gradient-to-r from-[#27C6BD] to-[#2196F3] hover:from-[#1fa59c] hover:to-[#1e88e5] hover:shadow-md
-                      focus:outline-none focus:ring-2 focus:ring-[#27C6BD] focus:ring-opacity-50`}
+                    className="mt-6 w-full py-3 px-4 rounded-lg font-bold text-white bg-gradient-to-r from-[#27C6BD] to-[#2196F3] hover:from-[#1fa59c] hover:to-[#1e88e5] shadow-md"
                   >
                     Postuler à ce stage
                   </button>
@@ -230,7 +235,7 @@ export default function StageDetails() {
           </div>
         </motion.div>
 
-        {/* Additional sections */}
+        {/* Avantages */}
         <motion.div variants={itemVariants} className="mt-12 bg-white rounded-2xl shadow-xl overflow-hidden">
           <div className="p-8">
             <h2 className="text-2xl font-bold text-[#27C6BD] mb-6">Avantages du stage</h2>

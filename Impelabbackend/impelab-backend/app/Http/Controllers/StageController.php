@@ -20,12 +20,16 @@ class StageController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'titre' => 'required|string',
-            'description' => 'required|string',
-            'dateDebut' => 'nullable|date',
-            'duree' => 'nullable|string',
-            'lieu' => 'nullable|string',
-            'dateLimite' => 'nullable|date',
+        'titre' => 'required|string',
+        'description' => 'nullable|string',
+        'dateDebut' => 'nullable|date',
+        'duree' => 'nullable|string',
+        'lieu' => 'nullable|string',
+        'dateLimite' => 'nullable|date',
+        'typeStage' => 'nullable|string', 
+        'missions' => 'nullable|string',  
+        'profil_recherche' => 'nullable|string', 
+        
         ]);
         return Stage::create($validated);
     }

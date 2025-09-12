@@ -1,9 +1,8 @@
-// src/pages/FormationDetail.jsx
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FiArrowLeft, FiCalendar, FiClock, FiUsers, FiDollarSign, FiBook, FiTarget, FiAward } from 'react-icons/fi';
+import { FiArrowLeft, FiCalendar, FiClock, FiUsers, FiDollarSign, FiBook, FiTarget, FiAward, FiUser } from 'react-icons/fi';
 
 export default function FormationDetail() {
   const { id } = useParams();
@@ -160,7 +159,7 @@ export default function FormationDetail() {
                   </div>
                 </motion.div>
 
-                <motion.div variants={itemVariants}>
+                <motion.div variants={itemVariants} className="mb-8">
                   <h2 className="text-2xl font-bold text-[#27C6BD] mb-4 flex items-center">
                     <FiAward className="mr-2" /> Prérequis
                   </h2>
@@ -168,6 +167,23 @@ export default function FormationDetail() {
                     {formation.prerequis || "Aucun prérequis spécifique n'est nécessaire pour participer à cette formation."}
                   </p>
                 </motion.div>
+
+                {/* Section Formateur */}
+                {formation.formateur && (
+                  <motion.div variants={itemVariants} className="mb-8">
+                    <h2 className="text-2xl font-bold text-[#27C6BD] mb-4 flex items-center">
+                      <FiUser className="mr-2" /> À propos du formateur
+                    </h2>
+                    <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                      <h3 className="text-xl font-semibold text-gray-800 mb-2">{formation.formateur}</h3>
+                      {formation.presentation_formateur && (
+                        <p className="text-gray-700 leading-relaxed">
+                          {formation.presentation_formateur}
+                        </p>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
               </div>
 
               {/* Sidebar */}
@@ -211,6 +227,14 @@ export default function FormationDetail() {
                     label="Format"
                     value={formation.format}
                   />
+
+                  {formation.formateur && (
+                    <InfoCard 
+                      icon={<FiUser />}
+                      label="Formateur"
+                      value={formation.formateur}
+                    />
+                  )}
 
                   <button
                     onClick={goToInscriptionPage}

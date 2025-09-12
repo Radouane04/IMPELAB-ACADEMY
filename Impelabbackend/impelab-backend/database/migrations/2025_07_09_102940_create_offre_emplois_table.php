@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('titre');
             $table->text('description')->nullable();
+            $table->text('missions')->nullable(); 
+            $table->text('profil_recherche')->nullable(); 
             $table->string('typeContrat')->nullable();
             $table->string('salaire')->nullable();
             $table->string('lieu')->nullable();

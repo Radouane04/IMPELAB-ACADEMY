@@ -10,7 +10,7 @@ class InscriptionFormation extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'formation_id', 'nom', 'prenom', 'email', 'telephone', 
-        'dateInscription', 'statut', 'commentaire', 'otpCode', 'otpValide'
+        'dateInscription', 'statut', 'commentaire'
     ];
 
     public function formation()

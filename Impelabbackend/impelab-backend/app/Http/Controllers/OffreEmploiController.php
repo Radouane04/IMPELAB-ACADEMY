@@ -21,12 +21,16 @@ class OffreEmploiController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+
             'titre' => 'required|string',
             'description' => 'required|string',
+            'missions' => 'nullable|string', 
+            'profil_recherche' => 'nullable|string', 
             'typeContrat' => 'nullable|string',
             'salaire' => 'nullable|numeric',
             'lieu' => 'nullable|string',
             'dateLimite' => 'nullable|date',
+
         ]);
         return OffreEmploi::create($validated);
     }

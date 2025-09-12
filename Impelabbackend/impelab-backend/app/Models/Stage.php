@@ -9,7 +9,7 @@ class Stage extends Model
 {
     protected $table = 'stages';
     protected $primaryKey = 'id';
-    protected $fillable = ['titre', 'description', 'dateDebut', 'duree', 'lieu', 'dateLimite'];
+    protected $fillable = ['titre', 'description', 'dateDebut', 'duree', 'lieu', 'dateLimite','missions','profil_recherche', 'typeStage'];
 
     public function candidatures()
     {

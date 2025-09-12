@@ -29,17 +29,21 @@ class AdminController extends Controller
     public function storeFormation(Request $request)
     {
         $validated = $request->validate([
-            'intitule' => 'required|string',
-            'objectifs' => 'nullable|string',
-            'contenu' => 'nullable|string',
-            'duree' => 'nullable|string',
-            'prerequis' => 'nullable|string',
-            'format' => 'nullable|string',
-            'publicCible' => 'nullable|string',
-            'prix' => 'nullable|numeric',
-            'dateDebut' => 'nullable|date',
-            'dateFin' => 'nullable|date',
-            'placesDisponibles' => 'nullable|integer',
+
+        'intitule' => 'required|string',
+        'objectifs' => 'nullable|string',
+        'contenu' => 'nullable|string', 
+        'duree' => 'nullable|string',
+        'prerequis' => 'nullable|string',
+        'format' => 'nullable|string',
+        'publicCible' => 'nullable|string',
+        'prix' => 'nullable|numeric',
+        'dateDebut' => 'nullable|date',
+        'dateFin' => 'nullable|date',
+        'placesDisponibles' => 'nullable|integer',
+        'formateur' => 'nullable|string',
+        'presentation_formateur' => 'nullable|string',
+        
         ]);
         return Formation::create($validated);
     }
@@ -60,12 +64,15 @@ class AdminController extends Controller
     public function storeStage(Request $request)
     {
         $validated = $request->validate([
-            'titre' => 'required|string',
-            'description' => 'required|string',
-            'dateDebut' => 'nullable|date',
-            'duree' => 'nullable|string',
-            'lieu' => 'nullable|string',
-            'dateLimite' => 'nullable|date',
+        'titre' => 'required|string',
+        'description' => 'nullable|string',
+        'dateDebut' => 'nullable|date',
+        'duree' => 'nullable|string',
+        'lieu' => 'nullable|string',
+        'dateLimite' => 'nullable|date',
+        'typeStage' => 'nullable|string', 
+        'missions' => 'nullable|string',  
+        'profil_recherche' => 'nullable|string', 
         ]);
         return Stage::create($validated);
     }
@@ -86,12 +93,16 @@ class AdminController extends Controller
     public function storeEmploi(Request $request)
     {
         $validated = $request->validate([
-            'titre' => 'required|string',
-            'description' => 'required|string',
-            'typeContrat' => 'nullable|string',
-            'salaire' => 'nullable|numeric',
-            'lieu' => 'nullable|string',
-            'dateLimite' => 'nullable|date',
+
+        'titre' => 'required|string',
+        'description' => 'required|string',
+        'missions' => 'nullable|string', 
+        'profil_recherche' => 'nullable|string', 
+        'typeContrat' => 'nullable|string',
+        'salaire' => 'nullable|numeric',
+        'lieu' => 'nullable|string',
+        'dateLimite' => 'nullable|date',
+
         ]);
         return OffreEmploi::create($validated);
     }
@@ -126,8 +137,7 @@ class AdminController extends Controller
                     'dateInscription' => 'required|date',
                     'statut'          => 'nullable|string',
                     'commentaire'     => 'nullable|string',
-                    'otpCode'         => 'nullable|string',
-                    'otpValide'       => 'boolean',
+
                 ]);
 
                 $validated['formation_id'] = $id;
@@ -151,8 +161,6 @@ class AdminController extends Controller
                     'dateInscription' => 'sometimes|required|date',
                     'statut'          => 'nullable|string',
                     'commentaire'     => 'nullable|string',
-                    'otpCode'         => 'nullable|string',
-                    'otpValide'       => 'boolean',
                     'formation_id'    => 'sometimes|exists:formations,id',
                 ]);
 
@@ -205,7 +213,6 @@ class AdminController extends Controller
                     'dateCandidature' => 'required|date',
                     'cv' => 'required|file|mimes:pdf,doc,docx',
                     'lettreMotivation' => 'nullable|file|mimes:pdf,doc,docx',
-                    'type' => 'nullable|string',
                     'stage_id' => 'sometimes|exists:stages,id',
 
                 ]);
@@ -240,7 +247,6 @@ class AdminController extends Controller
                     'dateCandidature' => 'sometimes|required|date',
                     'cv' => 'sometimes|file|mimes:pdf,doc,docx',
                     'lettreMotivation' => 'sometimes|file|mimes:pdf,doc,docx',
-                    'type' => 'sometimes|nullable|string',
                     'stage_id' => 'sometimes|exists:stages,id',
                 ]);
 

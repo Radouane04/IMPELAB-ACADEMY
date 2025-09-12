@@ -19,17 +19,20 @@ class FormationController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'intitule' => 'required|string',
-            'objectifs' => 'nullable|string',
-            'contenu' => 'nullable|string', 
-            'duree' => 'nullable|string',
-            'prerequis' => 'nullable|string',
-            'format' => 'nullable|string',
-            'publicCible' => 'nullable|string',
-            'prix' => 'nullable|numeric',
-            'dateDebut' => 'nullable|date',
-            'dateFin' => 'nullable|date',
-            'placesDisponibles' => 'nullable|integer',
+        'intitule' => 'required|string',
+        'objectifs' => 'nullable|string',
+        'contenu' => 'nullable|string', 
+        'duree' => 'nullable|string',
+        'prerequis' => 'nullable|string',
+        'format' => 'nullable|string',
+        'publicCible' => 'nullable|string',
+        'prix' => 'nullable|numeric',
+        'dateDebut' => 'nullable|date',
+        'dateFin' => 'nullable|date',
+        'placesDisponibles' => 'nullable|integer',
+        'formateur' => 'nullable|string',
+        'presentation_formateur' => 'nullable|string',
+        
         ]);
         return Formation::create($validated);
     }

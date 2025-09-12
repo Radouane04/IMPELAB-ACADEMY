@@ -26,7 +26,7 @@ const poles = [
     title: 'Accompagnement des Talents',
     icon: UsersRound,
     bullets: ['Mentorat, coaching et suivi individualisé'],
-    link: '/stage',
+    link: '/stages',
     cta: 'Découvrir',
   },
   {
@@ -36,7 +36,7 @@ const poles = [
       'Identification de profils prometteurs',
       'Recrutement pour nos entreprises partenaires',
     ],
-    link: '/emploi',
+    link: '/emplois',
     cta: 'Voir les Offres',
   },
 ];
@@ -166,7 +166,7 @@ export default function Home() {
               width="100%"
               height="100%"
               className="w-full min-h-[500px]"
-              src="https://www.youtube.com/embed/3_vetToIJk0?controls=0&start=1"
+              src="https://www.youtube.com/embed/3_vetToIJk0?si=rMpHfAU1DOv7oVIi=1"
               title="Présentation IMPELAB"
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
